@@ -1,0 +1,320 @@
+{
+	"info": {
+		"_postman_id": "4ad40e8a-1e5a-4063-a159-38b66c28fa4c",
+		"name": "Joke API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "18956641"
+	},
+	"item": [
+		{
+			"name": "random_joke",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"const responseJson = pm.response.json();\r",
+							"\r",
+							"// Перевіряємо наявність ключів\r",
+							"pm.test(\"Response contains setup and punchline\", function () {\r",
+							"    pm.expect(responseJson).to.have.property(\"setup\");\r",
+							"    pm.expect(responseJson).to.have.property(\"punchline\");\r",
+							"});\r",
+							"\r",
+							"// Зберігаємо id та весь жарт у змінних колекції\r",
+							"pm.collectionVariables.set(\"jokeId\", responseJson.id);\r",
+							"pm.collectionVariables.set(\"jokeData\", JSON.stringify(responseJson));\r",
+							"\r",
+							"// Перевіряємо, що jokeId не порожній\r",
+							"pm.test(\"Joke ID is not empty\", function () {\r",
+							"    pm.expect(responseJson.id).to.not.be.null;\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}/random_joke",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"random_joke"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "random_ten",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"const data = pm.response.json();\r",
+							"\r",
+							"// Перевіряємо, що API повертає саме 10 жартів\r",
+							"pm.test(\"Response contains 10 jokes\", function () {\r",
+							"    pm.expect(data.length).to.eql(10);\r",
+							"});\r",
+							"\r",
+							"// Перевіряємо, що перший жарт має необхідні поля\r",
+							"pm.test(\"Each joke contains setup and punchline\", function () {\r",
+							"    pm.expect(data[0]).to.have.property(\"setup\");\r",
+							"    pm.expect(data[0]).to.have.property(\"punchline\");\r",
+							"});\r",
+							"\r",
+							"// Зберігаємо перший жарт для подальшої перевірки\r",
+							"pm.collectionVariables.set(\"jokeId\", data[0].id);\r",
+							"pm.collectionVariables.set(\"jokeData\", JSON.stringify(data[0]));"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}/random_ten",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"random_ten"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Check saved joke",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"// Отримуємо joke, який ми зберегли з попереднього запиту\r",
+							"const savedJoke = JSON.parse(pm.collectionVariables.get(\"jokeData\"));\r",
+							"\r",
+							"pm.test(\"Saved joke exists\", function () {\r",
+							"    pm.expect(savedJoke).to.be.an(\"object\");\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Saved joke has an id\", function () {\r",
+							"    pm.expect(savedJoke).to.have.property(\"id\");\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Saved joke has setup and punchline\", function () {\r",
+							"    pm.expect(savedJoke).to.have.property(\"setup\");\r",
+							"    pm.expect(savedJoke).to.have.property(\"punchline\");\r",
+							"});\r",
+							"\r",
+							"// Лог у консоль, щоб бачити joke\r",
+							"console.log(\"Saved joke:\", savedJoke);"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}/random_joke",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"random_joke"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get programming jokes",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"const jokes = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Response contains 10 jokes\", function () {\r",
+							"    pm.expect(jokes.length).to.eql(10);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Each joke has required fields\", function () {\r",
+							"    jokes.forEach(joke => {\r",
+							"        pm.expect(joke).to.have.property(\"id\");\r",
+							"        pm.expect(joke).to.have.property(\"setup\");\r",
+							"        pm.expect(joke).to.have.property(\"punchline\");\r",
+							"        pm.expect(joke).to.have.property(\"type\");\r",
+							"        pm.expect(joke.type).to.eql(\"programming\");\r",
+							"    });\r",
+							"});\r",
+							"\r",
+							"// Зберігаємо перший жарт із цього списку\r",
+							"pm.collectionVariables.set(\"programmingJokeId\", jokes[0].id);\r",
+							"pm.collectionVariables.set(\"programmingJoke\", JSON.stringify(jokes[0]));\r",
+							"\r",
+							"console.log(\"Saved programming joke:\", jokes[0]);"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}/jokes/programming/ten",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"jokes",
+						"programming",
+						"ten"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get joke by ID",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"const joke = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Joke has correct structure\", function () {\r",
+							"    pm.expect(joke).to.have.property(\"id\");\r",
+							"    pm.expect(joke).to.have.property(\"setup\");\r",
+							"    pm.expect(joke).to.have.property(\"punchline\");\r",
+							"    pm.expect(joke).to.have.property(\"type\");\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Joke type is programming\", function () {\r",
+							"    pm.expect(joke.type).to.eql(\"programming\");\r",
+							"});\r",
+							"\r",
+							"// Перевіряємо, що ID збігається з тим, який ми зберегли\r",
+							"pm.test(\"Joke ID matches saved one\", function () {\r",
+							"    const savedId = pm.collectionVariables.get(\"programmingJokeId\");\r",
+							"    pm.expect(joke.id.toString()).to.eql(savedId.toString());\r",
+							"});\r",
+							"\r",
+							"console.log(\"Fetched joke by ID:\", joke);\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}/jokes/{{programmingJokeId}}",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"jokes",
+						"{{programmingJokeId}}"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseURL",
+			"value": "https://official-joke-api.appspot.com"
+		},
+		{
+			"key": "jokeID",
+			"value": ""
+		},
+		{
+			"key": "jokeId",
+			"value": ""
+		},
+		{
+			"key": "jokeData",
+			"value": ""
+		},
+		{
+			"key": "programmingJokeId",
+			"value": ""
+		},
+		{
+			"key": "programmingJoke",
+			"value": ""
+		}
+	]
+}
